@@ -1,0 +1,47 @@
+/* Trip Platform v2 — planner pages, library, forms */
+.platform-page-head{padding-top:28px;padding-bottom:40px}
+.platform-two-col{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.platform-two-col{grid-template-columns:1fr}}
+.platform-form{display:flex;flex-direction:column;gap:12px;padding:18px}
+.platform-form-title{font-size:15px;font-weight:700;margin:0 0 4px}
+.platform-form label{font-size:12px;font-weight:600;color:var(--text-sec);display:flex;flex-direction:column;gap:6px}
+.platform-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.platform-form-grid{grid-template-columns:1fr}}
+.platform-input{
+  font-family:var(--font);font-size:14px;padding:10px 12px;border-radius:var(--r-sm);
+  border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.85);width:100%;box-sizing:border-box}
+.platform-input:focus{outline:2px solid rgba(0,113,227,.35);border-color:rgba(0,113,227,.4)}
+.platform-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.platform-list{display:flex;flex-direction:column;gap:12px;min-width:0}
+.platform-card{padding:14px 16px;border-radius:var(--r-lg)}
+.platform-card-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.platform-card-hd strong{flex:1;min-width:0}
+.platform-card-body{font-size:14px;line-height:1.55;color:var(--text-sec)}
+.platform-cat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);
+  background:rgba(0,113,227,.1);padding:3px 8px;border-radius:999px}
+.platform-muted{font-size:12px;color:var(--text-sec);line-height:1.5}
+.platform-empty{font-size:14px;color:var(--text-sec);padding:24px;text-align:center;
+  background:var(--glass-fill);border-radius:var(--r-lg);border:var(--glass-border)}
+.platform-stats{font-size:13px;font-weight:600;color:var(--text);margin-top:8px}
+.platform-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.platform-geocode-row{display:flex;gap:8px}
+.platform-geocode-row .platform-input{flex:1}
+.btn-sm{padding:6px 12px;font-size:12px}
+.platform-row{display:flex;align-items:center;gap:8px;padding:12px;margin-bottom:8px;flex-wrap:wrap}
+.platform-row .flex-1{flex:1;min-width:120px}
+.platform-library-list{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;margin:16px 0}
+.platform-library-row{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;
+  border-radius:var(--r-md);border:var(--glass-border);background:var(--glass-fill)}
+.platform-library-row.is-active{border-color:rgba(0,113,227,.35);background:rgba(0,113,227,.06)}
+.platform-map-preview{height:220px;border-radius:var(--r-md);overflow:hidden;margin-bottom:12px;
+  border:1px solid rgba(0,0,0,.08);background:#0a1628}
+.platform-map-preview:empty{display:none}
+.platform-day-block{margin-bottom:14px;padding:14px}
+.platform-block-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.platform-block-row .flex-1{flex:1;min-width:100px}
+.platform-load{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.platform-load--ok{background:rgba(52,199,89,.12);color:#248a3d}
+.platform-load--heavy{background:rgba(255,149,0,.15);color:#b35e00}
+.platform-load--overload{background:rgba(255,59,48,.12);color:#c41e16}
+#tripStorageMeter.is-warn,#tripStorageMeterModal.is-warn{color:var(--orange);font-weight:600}
