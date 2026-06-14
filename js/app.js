@@ -3,6 +3,7 @@
 let APP_VERSION;
 let VERSIONS;
 let DAYS_TAS1, DAYS_TAS2, DAYS_MELB;
+let DAYS_CUSTOM = {};
 let STAYS, CHECKLIST, CL_META, COSTS, TIPS;
 let FLIGHTS = [];
 let FLIGHTS_LIVE = null;
@@ -143,21 +144,29 @@ function contentUrl(path) {
 }
 
 async function loadTripData() {
-  const res = await fetch(contentUrl('content/trip-data.json'), { cache: 'no-store' });
-  if (!res.ok) throw new Error(`trip-data.json HTTP ${res.status}`);
-  const d = await res.json();
-  APP_VERSION = d.appVersion;
-  VERSIONS = d.versions;
-  DAYS_TAS1 = d.itinerary.tas1;
-  DAYS_TAS2 = d.itinerary.tas2;
-  DAYS_MELB = d.itinerary.melb;
-  STAYS = d.stays;
-  CHECKLIST = d.checklist;
-  CL_META = d.clMeta;
-  COSTS = d.costs;
-  TIPS = d.tips;
-  FLIGHTS = Array.isArray(d.flights) ? d.flights : [];
-  TRIP_COUNTDOWN_META = d.tripCountdown && typeof d.tripCountdown === 'object' ? d.tripCountdown : null;
+  if (typeof TripPlatform === 'undefined') {
+    const res = await fetch(contentUrl('content/trip-data.json'), { cache: 'no-store' });
+    if (!res.ok) throw new Error(`trip-data.json HTTP ${res.status}`);
+    const d = await res.json();
+    APP_VERSION = d.appVersion;
+    VERSIONS = d.versions;
+    DAYS_TAS1 = d.itinerary.tas1;
+    DAYS_TAS2 = d.itinerary.tas2;
+    DAYS_MELB = d.itinerary.melb;
+    STAYS = d.stays;
+    CHECKLIST = d.checklist;
+    CL_META = d.clMeta;
+    COSTS = d.costs;
+    TIPS = d.tips;
+    FLIGHTS = Array.isArray(d.flights) ? d.flights : [];
+    TRIP_COUNTDOWN_META = d.tripCountdown && typeof d.tripCountdown === 'object' ? d.tripCountdown : null;
+    return;
+  }
+  await TripPlatform.ensureInitialized(async () => {
+    const res = await fetch(contentUrl('content/trip-data.json'), { cache: 'no-store' });
+    if (!res.ok) throw new Error(`trip-data.json HTTP ${res.status}`);
+    return res.json();
+  });
 }
 
 /** IATA → { code, city, name, lat?, lng? }; loaded from content/airports.json */
@@ -1130,6 +1139,10 @@ function loadFlightOverlay() {
   }
 }
 
+function platformScheduleSave() {
+  if (typeof TripPlatform !== 'undefined') TripPlatform.scheduleSave();
+}
+
 function persistFlightOverlay() {
   localStorage.setItem(
     FLIGHT_OVERLAY_KEY,
@@ -1139,6 +1152,7 @@ function persistFlightOverlay() {
       edits: flightEdits,
     })
   );
+  platformScheduleSave();
 }
 
 function removeFlightCard(id) {
@@ -1722,6 +1736,7 @@ function loadHistory() {
 }
 function saveHistory(h) {
   localStorage.setItem('tripHistory', JSON.stringify(h));
+  platformScheduleSave();
 }
 
 // ═══════════════════════════════════════
@@ -1747,6 +1762,7 @@ function setClSort(s) {
   try {
     localStorage.setItem(CL_SORT_KEY, s);
   } catch (_) { /* ignore */ }
+  platformScheduleSave();
   syncClSortButtons();
   renderChecklist();
 }
@@ -1922,6 +1938,7 @@ function toggleChecklistItem(cb) {
   const state = loadChecklistState();
   state[cb.dataset.id] = cb.checked;
   localStorage.setItem('checklistState', JSON.stringify(state));
+  platformScheduleSave();
   const mainEl = getMainScrollEl();
   const scrollY = mainEl ? mainEl.scrollTop : window.scrollY;
   renderChecklist();
@@ -2046,6 +2063,9 @@ function showPage(id, btn) {
   if(id === 'budget') setTimeout(initCharts, 100);
   if(id === 'overview' && window._mapTas) setTimeout(() => window._mapTas.invalidateSize(), 50);
   if(id === 'melb' && window._mapMelb) setTimeout(() => window._mapMelb.invalidateSize(), 50);
+  if (['places', 'drives', 'vehicles', 'trip-settings'].includes(id) && typeof TripPlannerUI !== 'undefined') {
+    TripPlannerUI.renderAllPlannerPages();
+  }
   normalizeBodyScroll();
 }
 
@@ -2299,6 +2319,7 @@ function exportPDF() {
 // BACKUP / RESTORE
 // ═══════════════════════════════════════
 function buildTripleBackupObject() {
+  if (typeof TripPlatform !== 'undefined') TripPlatform.saveActiveTripNow();
   const entries = {};
   for (const key of TRIPLE_BACKUP_KEYS) {
     const v = localStorage.getItem(key);
@@ -2931,6 +2952,12 @@ function init() {
   renderDays(DAYS_TAS1, 'days-tas1');
   renderDays(DAYS_TAS2, 'days-tas2');
   renderDays(DAYS_MELB, 'days-melb');
+  if (typeof DAYS_CUSTOM === 'object' && DAYS_CUSTOM) {
+    for (const pageId of Object.keys(DAYS_CUSTOM)) {
+      const el = document.getElementById('days-' + pageId);
+      if (el) renderDays(DAYS_CUSTOM[pageId], 'days-' + pageId);
+    }
+  }
   renderStays();
   renderCostTable();
   renderTips();
@@ -2943,6 +2970,7 @@ function init() {
 
   checkVersionMerge(); // applies history + handles version-change merge
   setTimeout(initMaps, 200);
+  if (typeof TripPlannerUI !== 'undefined') TripPlannerUI.initPlannerUI();
 }
 
 // ═══════════════════════════════════════
